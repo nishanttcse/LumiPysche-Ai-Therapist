@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum LeadSource {
+  website
+  facebook_ads
+  google_ads
+  referral
+  events
+  other
+}
+
+enum LeadStatus {
+  new
+  contacted
+  qualified
+  lost
+  won
+}
+
+model Lead {
+  id               Int         @id @default(autoincrement())
+  firstName        String      @map("first_name")
+  lastName         String      @map("last_name")
+  email            String      @unique
+  phone            String
+  company          String
+  city             String
+  state            String
+  source           LeadSource
+  status           LeadStatus
+  score            Int         @default(0) // 0-100
+  leadValue        Float       @map("lead_value")
+  lastActivityAt   DateTime?   @map("last_activity_at")
+  isQualified      Boolean     @default(false) @map("is_qualified")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  @@map("leads")
+}
